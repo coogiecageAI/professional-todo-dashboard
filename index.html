@@ -1,0 +1,935 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Activities TO DO List - Interactive Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #6c757d;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-btn, .action-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .action-btn {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .action-btn:hover {
+            background: #218838;
+            border-color: #218838;
+        }
+
+        .action-btn.secondary {
+            background: #007bff;
+            border-color: #007bff;
+        }
+
+        .action-btn.secondary:hover {
+            background: #0056b3;
+            border-color: #0056b3;
+        }
+
+        .action-btn.danger {
+            background: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .action-btn.danger:hover {
+            background: #c82333;
+            border-color: #c82333;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            padding: 30px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 15px 12px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        tr.archived {
+            opacity: 0.5;
+            background: #f1f1f1;
+        }
+
+        .priority-high { 
+            background: #dc3545; 
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .priority-high-medium { 
+            background: #fd7e14;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .priority-medium { 
+            background: #ffc107;
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .priority-medium-low { 
+            background: #17a2b8;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .priority-low { 
+            background: #6c757d;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-not-started { 
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-in-progress { 
+            background: #007bff;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-completed { 
+            background: #28a745;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .task-cell {
+            font-weight: 500;
+            color: #212529;
+        }
+
+        .notes-cell {
+            color: #6c757d;
+            font-size: 13px;
+            max-width: 300px;
+        }
+
+        .date-cell {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #495057;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-icon {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #0056b3;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .btn-archive {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-archive:hover {
+            background: #545b62;
+        }
+
+        .btn-complete {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-complete:hover {
+            background: #218838;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .close:hover {
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .footer {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            text-align: center;
+            color: #6c757d;
+            font-size: 12px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .archive-badge {
+            background: #6c757d;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-left: 10px;
+        }
+
+        @media print {
+            body { background: white; }
+            .controls, .actions-cell, .footer .action-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Professional Activities TO DO List</h1>
+            <p>Interactive Dashboard - Add, Edit, Archive & Track Your Progress</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTasks">15</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeTasks">15</div>
+                <div class="stat-label">Active Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="highPriorityTasks">7</div>
+                <div class="stat-label">High Priority</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="inProgressTasks">1</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedTasks">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="archivedTasks">0</div>
+                <div class="stat-label">Archived</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="filter-btn active" onclick="filterTable('all')">All Tasks</button>
+            <button class="filter-btn" onclick="filterTable('High')">High Priority</button>
+            <button class="filter-btn" onclick="filterTable('Medium')">Medium Priority</button>
+            <button class="filter-btn" onclick="filterTable('Low')">Low Priority</button>
+            <button class="filter-btn" onclick="filterTable('In-Progress')">In Progress</button>
+            <button class="filter-btn" onclick="filterTable('Completed')">Completed</button>
+            <button class="filter-btn" onclick="filterTable('Archived')">Show Archived</button>
+            <div style="margin-left: auto; display: flex; gap: 10px;">
+                <button class="action-btn" onclick="openAddModal()">➕ Add New Task</button>
+                <button class="action-btn secondary" onclick="exportToCSV()">📥 Export CSV</button>
+                <button class="action-btn secondary" onclick="saveToLocalStorage()">💾 Save</button>
+                <button class="action-btn secondary" onclick="window.print()">🖨️ Print</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="todoTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Task</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Frequency</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="taskTableBody">
+                    <!-- Tasks will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p><strong>Last Updated:</strong> <span id="lastUpdated">May 14, 2026</span> | <strong>Auto-Save:</strong> Enabled (saves to browser)</p>
+            <p style="margin-top: 10px;">💡 All changes are saved automatically to your browser's local storage. Use "Export CSV" to backup.</p>
+        </div>
+    </div>
+
+    <!-- Add/Edit Task Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Task</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="taskForm">
+                    <input type="hidden" id="editTaskId" value="">
+
+                    <div class="form-group">
+                        <label for="taskName">Task Name *</label>
+                        <input type="text" id="taskName" required placeholder="Enter task description">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskPriority">Priority *</label>
+                            <select id="taskPriority" required>
+                                <option value="High">High</option>
+                                <option value="High-Medium">High-Medium</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Medium-Low">Medium-Low</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="taskStatus">Status *</label>
+                            <select id="taskStatus" required>
+                                <option value="Not Started">Not Started</option>
+                                <option value="In-Progress">In-Progress</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskStartDate">Start Date *</label>
+                            <input type="date" id="taskStartDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="taskEndDate">End Date *</label>
+                            <input type="date" id="taskEndDate" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskFrequency">Frequency *</label>
+                        <select id="taskFrequency" required>
+                            <option value="One-time">One-time</option>
+                            <option value="Daily">Daily</option>
+                            <option value="Daily (Morning)">Daily (Morning)</option>
+                            <option value="Weekly">Weekly</option>
+                            <option value="Regular">Regular</option>
+                            <option value="Ongoing">Ongoing</option>
+                            <option value="Project">Project</option>
+                            <option value="Collaboration">Collaboration</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskNotes">Notes</label>
+                        <textarea id="taskNotes" placeholder="Add any additional information..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveTask()">Save Task</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initial task data
+        let tasks = [
+            {id: 1, task: "Apply to Jobs - UK, Australia and Middle East", priority: "High", status: "In-Progress", startDate: "2026-05-15", endDate: "2026-06-30", frequency: "Daily (Morning)", notes: "Ongoing daily activity - first task each morning", archived: false},
+            {id: 2, task: "LinkedIn Optimization using Perplexity feedback", priority: "High", status: "Not Started", startDate: "2026-05-15", endDate: "2026-05-16", frequency: "One-time", notes: "Quick win to support job applications", archived: false},
+            {id: 3, task: "Write eBook - Identify 3 topics and formulate plan", priority: "Low", status: "Not Started", startDate: "2026-05-20", endDate: "2026-09-03", frequency: "Ongoing", notes: "Long-term project through September", archived: false},
+            {id: 4, task: "AI Learning & Certification - AI Strategy and Building tools/workflows", priority: "High", status: "Not Started", startDate: "2026-05-17", endDate: "2026-06-06", frequency: "Regular", notes: "Critical for AI agent business development", archived: false},
+            {id: 5, task: "Research AI Tools", priority: "High-Medium", status: "Not Started", startDate: "2026-05-17", endDate: "2026-05-30", frequency: "Regular", notes: "Supports AI certification and tool building", archived: false},
+            {id: 6, task: "Sign up for LinkedIn Gold", priority: "Medium", status: "Not Started", startDate: "2026-05-15", endDate: "2026-05-15", frequency: "One-time", notes: "Quick task to enhance job search", archived: false},
+            {id: 7, task: "Download and sign up for Claude Cowork", priority: "High-Medium", status: "Not Started", startDate: "2026-05-16", endDate: "2026-05-16", frequency: "One-time", notes: "Tool setup for productivity", archived: false},
+            {id: 8, task: "Build YouTube Channel - Short Stories/cartoons, avatar coaching content", priority: "Medium", status: "Not Started", startDate: "2026-05-20", endDate: "2026-09-03", frequency: "Ongoing", notes: "Long-term content creation through September", archived: false},
+            {id: 9, task: "Build out full business using AI agents as employees", priority: "Low", status: "Not Started", startDate: "2026-06-07", endDate: "2026-07-06", frequency: "Project", notes: "Start after AI certification completion", archived: false},
+            {id: 10, task: "Build Programme Management AI Toolkit and Guidelines", priority: "Medium-Low", status: "Not Started", startDate: "2026-05-25", endDate: "2026-06-07", frequency: "Project", notes: "Leverage PM expertise", archived: false},
+            {id: 11, task: "Build Daily Digest Tool", priority: "High", status: "Not Started", startDate: "2026-05-19", endDate: "2026-05-25", frequency: "Project", notes: "High-value productivity tool", archived: false},
+            {id: 12, task: "Work on Menu Vision Tool with Uresh", priority: "Medium", status: "Not Started", startDate: "2026-05-27", endDate: "2026-06-09", frequency: "Collaboration", notes: "Coordinate with Uresh availability", archived: false},
+            {id: 13, task: "Build Tax Self-assessment tool and HMRC submission", priority: "Low", status: "Not Started", startDate: "2026-06-10", endDate: "2026-06-19", frequency: "Project", notes: "Lower priority but useful for personal finance", archived: false},
+            {id: 14, task: "Build personal branding and website - promote services and tools", priority: "High", status: "Not Started", startDate: "2026-05-22", endDate: "2026-06-04", frequency: "Project", notes: "Critical for business visibility", archived: false},
+            {id: 15, task: "Work on Veritium Business Plan and website - publish", priority: "Medium", status: "Not Started", startDate: "2026-05-31", endDate: "2026-06-20", frequency: "Project", notes: "PE advisory business foundation", archived: false}
+        ];
+
+        let currentFilter = 'all';
+        let nextId = 16;
+
+        // Load from localStorage if available
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('professionalTodoList');
+            if (saved) {
+                const data = JSON.parse(saved);
+                tasks = data.tasks;
+                nextId = data.nextId;
+            }
+        }
+
+        // Save to localStorage
+        function saveToLocalStorage() {
+            const data = {
+                tasks: tasks,
+                nextId: nextId,
+                lastUpdated: new Date().toISOString()
+            };
+            localStorage.setItem('professionalTodoList', JSON.stringify(data));
+            updateLastUpdated();
+            alert('✓ Tasks saved successfully!');
+        }
+
+        // Auto-save on changes
+        function autoSave() {
+            const data = {
+                tasks: tasks,
+                nextId: nextId,
+                lastUpdated: new Date().toISOString()
+            };
+            localStorage.setItem('professionalTodoList', JSON.stringify(data));
+            updateLastUpdated();
+        }
+
+        // Update last updated timestamp
+        function updateLastUpdated() {
+            const now = new Date();
+            document.getElementById('lastUpdated').textContent = now.toLocaleString('en-GB');
+        }
+
+        // Render tasks table
+        function renderTasks() {
+            const tbody = document.getElementById('taskTableBody');
+            tbody.innerHTML = '';
+
+            tasks.forEach(task => {
+                if (currentFilter === 'Archived' && !task.archived) return;
+                if (currentFilter !== 'Archived' && currentFilter !== 'all' && task.archived) return;
+                if (currentFilter !== 'all' && currentFilter !== 'Archived') {
+                    if (!task.priority.includes(currentFilter) && task.status !== currentFilter) return;
+                }
+
+                const row = document.createElement('tr');
+                if (task.archived) row.classList.add('archived');
+                row.setAttribute('data-priority', task.priority);
+                row.setAttribute('data-status', task.status);
+
+                const priorityClass = task.priority.toLowerCase().replace('-', '-');
+                const statusClass = task.status.toLowerCase().replace('-', '-');
+
+                row.innerHTML = `
+                    <td>${task.id}</td>
+                    <td class="task-cell">
+                        ${task.task}
+                        ${task.archived ? '<span class="archive-badge">ARCHIVED</span>' : ''}
+                    </td>
+                    <td><span class="priority-${priorityClass}">${task.priority}</span></td>
+                    <td><span class="status-${statusClass}">${task.status}</span></td>
+                    <td class="date-cell">${task.startDate}</td>
+                    <td class="date-cell">${task.endDate}</td>
+                    <td>${task.frequency}</td>
+                    <td class="notes-cell">${task.notes}</td>
+                    <td class="actions-cell">
+                        ${!task.archived ? `
+                            <button class="btn-icon btn-edit" onclick="editTask(${task.id})" title="Edit">✏️</button>
+                            ${task.status !== 'Completed' ? `<button class="btn-icon btn-complete" onclick="markComplete(${task.id})" title="Mark Complete">✓</button>` : ''}
+                            <button class="btn-icon btn-archive" onclick="archiveTask(${task.id})" title="Archive">📦</button>
+                        ` : `
+                            <button class="btn-icon btn-edit" onclick="unarchiveTask(${task.id})" title="Unarchive">↩️</button>
+                        `}
+                        <button class="btn-icon btn-delete" onclick="deleteTask(${task.id})" title="Delete">🗑️</button>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const active = tasks.filter(t => !t.archived);
+            const archived = tasks.filter(t => t.archived);
+            const highPriority = active.filter(t => t.priority.includes('High'));
+            const inProgress = active.filter(t => t.status === 'In-Progress');
+            const completed = active.filter(t => t.status === 'Completed');
+
+            document.getElementById('totalTasks').textContent = tasks.length;
+            document.getElementById('activeTasks').textContent = active.length;
+            document.getElementById('highPriorityTasks').textContent = highPriority.length;
+            document.getElementById('inProgressTasks').textContent = inProgress.length;
+            document.getElementById('completedTasks').textContent = completed.length;
+            document.getElementById('archivedTasks').textContent = archived.length;
+        }
+
+        // Filter table
+        function filterTable(filter) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            currentFilter = filter;
+            renderTasks();
+        }
+
+        // Open add modal
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Task';
+            document.getElementById('taskForm').reset();
+            document.getElementById('editTaskId').value = '';
+            document.getElementById('taskModal').style.display = 'block';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('taskModal').style.display = 'none';
+        }
+
+        // Edit task
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Task';
+            document.getElementById('editTaskId').value = id;
+            document.getElementById('taskName').value = task.task;
+            document.getElementById('taskPriority').value = task.priority;
+            document.getElementById('taskStatus').value = task.status;
+            document.getElementById('taskStartDate').value = task.startDate;
+            document.getElementById('taskEndDate').value = task.endDate;
+            document.getElementById('taskFrequency').value = task.frequency;
+            document.getElementById('taskNotes').value = task.notes;
+
+            document.getElementById('taskModal').style.display = 'block';
+        }
+
+        // Save task
+        function saveTask() {
+            const id = document.getElementById('editTaskId').value;
+            const taskData = {
+                task: document.getElementById('taskName').value,
+                priority: document.getElementById('taskPriority').value,
+                status: document.getElementById('taskStatus').value,
+                startDate: document.getElementById('taskStartDate').value,
+                endDate: document.getElementById('taskEndDate').value,
+                frequency: document.getElementById('taskFrequency').value,
+                notes: document.getElementById('taskNotes').value
+            };
+
+            if (!taskData.task) {
+                alert('Please enter a task name');
+                return;
+            }
+
+            if (id) {
+                // Edit existing
+                const task = tasks.find(t => t.id === parseInt(id));
+                if (task) {
+                    Object.assign(task, taskData);
+                }
+            } else {
+                // Add new
+                tasks.push({
+                    id: nextId++,
+                    ...taskData,
+                    archived: false
+                });
+            }
+
+            autoSave();
+            renderTasks();
+            closeModal();
+        }
+
+        // Delete task
+        function deleteTask(id) {
+            if (confirm('Are you sure you want to permanently delete this task?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                autoSave();
+                renderTasks();
+            }
+        }
+
+        // Archive task
+        function archiveTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.archived = true;
+                autoSave();
+                renderTasks();
+            }
+        }
+
+        // Unarchive task
+        function unarchiveTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.archived = false;
+                autoSave();
+                renderTasks();
+            }
+        }
+
+        // Mark complete
+        function markComplete(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.status = 'Completed';
+                autoSave();
+                renderTasks();
+            }
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            const headers = ['ID', 'Task', 'Priority', 'Status', 'Start Date', 'End Date', 'Frequency', 'Notes', 'Archived'];
+            const rows = tasks.map(t => [
+                t.id,
+                `"${t.task.replace(/"/g, '""')}"`,
+                t.priority,
+                t.status,
+                t.startDate,
+                t.endDate,
+                t.frequency,
+                `"${t.notes.replace(/"/g, '""')}"`,
+                t.archived ? 'Yes' : 'No'
+            ]);
+
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'professional_todo_list_' + new Date().toISOString().split('T')[0] + '.csv';
+            a.click();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('taskModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Initialize
+        loadFromLocalStorage();
+        renderTasks();
+        updateLastUpdated();
+    </script>
+</body>
+</html>
